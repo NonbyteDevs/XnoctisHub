@@ -1,6 +1,26 @@
 -- FPS & Graphics Hub (2-Tab WindUI Edition)
 local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
 
+-- Remote Key Config (Step 2)
+local KeyConfig = {
+    Enabled = true,
+    KeyLink = "https://discord.gg/hjqwkNYNB",
+    KeyUrl = "https://raw.githubusercontent.com/NonbyteDevs/XnoctisHub/refs/heads/main/active_key.txt",
+    FallbackKey = "Devs-7R4K-9M2X-P8Q5-W3N6-J4T9-H2V7-K6D8-B5Z3",
+}
+
+local function fetchRemoteKey()
+    local ok, res = pcall(function()
+        return game:HttpGet(KeyConfig.KeyUrl)
+    end)
+    if ok and type(res) == "string" and #res > 0 then
+        return (res:gsub("%s+", ""))
+    end
+    return KeyConfig.FallbackKey
+end
+
+local ActiveKey = fetchRemoteKey()
+
 -- Services
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -120,7 +140,7 @@ local function getOtherPlayerNames()
     return names
 end
 
--- Key System Window (12345)
+-- Key System Window (Live GitHub Key + Discord)
 local Window = WindUI:CreateWindow({
     Title = "Soft FPS & Graphics Hub",
     Icon = "gauge",
@@ -132,10 +152,10 @@ local Window = WindUI:CreateWindow({
     SideBarWidth = 195,
     Transparent = true,
     KeySystem = {
-        Enabled = true,
-        Key = { "12345" },
-        Note = "Enter key: 12345",
-        SaveKey = true,
+        Enabled = KeyConfig.Enabled,
+        Key = { ActiveKey },
+        Note = "Join Discord & run /newkey: " .. KeyConfig.KeyLink,
+        SaveKey = false,
     },
 })
 
@@ -456,12 +476,12 @@ TabGames:Button({
 })
 
 TabGames:Button({
-    Title = "Copy Key (12345)",
-    Desc = "Copy key to clipboard",
+    Title = "Copy Key Link (Discord)",
+    Desc = "Copy Discord invite to clipboard",
     Icon = "key",
     Callback = function()
-        if setclipboard then setclipboard("12345") end
-        WindUI:Notify({ Title = "Key", Content = "Copied 12345", Icon = "check", Duration = 2 })
+        if setclipboard then setclipboard(KeyConfig.KeyLink) end
+        WindUI:Notify({ Title = "Key Link", Content = "Copied Discord link! Run /newkey", Icon = "check", Duration = 2 })
     end,
 })
 
@@ -490,7 +510,7 @@ end)
 
 WindUI:Notify({
     Title = "Soft FPS & Graphics Hub",
-    Content = "2 tabs ready • Key: 12345",
+    Content = "2 tabs ready • Key verified",
     Icon = "sparkles",
     Duration = 4,
 })
