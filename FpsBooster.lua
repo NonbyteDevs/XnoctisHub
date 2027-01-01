@@ -1,10 +1,10 @@
 --[[
 ╔══════════════════════════════════════════════╗
 ║              THE TEAM OF !X                  ║
-║          PRISON LIFE HUB — OBSIDIAN           ║
+║          FPS & GRAPHICS HUB — WINDUI         ║
 ╠══════════════════════════════════════════════╣
 ║ Build: XNOCTIS-2027                           ║
-║ Version: No Version                            ║
+║ Version: 1.0.0                                ║
 ║ Original credits: The Team of !X              ║
 ║                                              ║
 ║ DO NOT CLAIM AS YOUR OWN.                     ║
@@ -26,12 +26,18 @@ local function bootXnoctisHub()
     local Camera = Workspace.CurrentCamera
 
     local Config = {
-        KeyEnabled = true,
         DiscordUrl = "https://discord.gg/hjqwkNYNB",
         KeySource = "https://raw.githubusercontent.com/NonbyteDevs/XnoctisHub/refs/heads/main/active_key.txt",
         FallbackKey = "Devs-7R4K-9M2X-P8Q5-W3N6-J4T9-H2V7-K6D8-B5Z3",
-        HeaderTag = "THE TEAM OF !X • XNOCTIS-2027",
     }
+
+    local function copyToClipboard(text)
+        if type(setclipboard) == "function" then
+            local ok = pcall(setclipboard, text)
+            return ok
+        end
+        return false
+    end
 
     local function resolveActiveKey()
         local ok, body = pcall(function()
@@ -46,147 +52,6 @@ local function bootXnoctisHub()
         return Config.FallbackKey
     end
 
-    local function authorizeUser(expectedKey)
-        if not Config.KeyEnabled then
-            return true
-        end
-
-        local approved = false
-        local playerGui = LocalPlayer:WaitForChild("PlayerGui")
-
-        local existing = playerGui:FindFirstChild("XnoctisAuthGate")
-        if existing then existing:Destroy() end
-
-        local screenGui = Instance.new("ScreenGui")
-        screenGui.Name = "XnoctisAuthGate"
-        screenGui.ResetOnSpawn = false
-        screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-        screenGui.Parent = playerGui
-
-        local card = Instance.new("Frame")
-        card.Size = UDim2.fromOffset(360, 224)
-        card.Position = UDim2.new(0.5, -180, 0.5, -112)
-        card.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
-        card.BorderSizePixel = 0
-        card.Parent = screenGui
-        Instance.new("UICorner", card).CornerRadius = UDim.new(0, 12)
-
-        local stroke = Instance.new("UIStroke")
-        stroke.Color = Color3.fromRGB(52, 60, 78)
-        stroke.Thickness = 1
-        stroke.Parent = card
-
-        local title = Instance.new("TextLabel")
-        title.Size = UDim2.new(1, -24, 0, 26)
-        title.Position = UDim2.fromOffset(12, 12)
-        title.BackgroundTransparency = 1
-        title.Text = "XNOCTIS ACCESS GATE"
-        title.TextColor3 = Color3.fromRGB(240, 245, 255)
-        title.Font = Enum.Font.GothamBold
-        title.TextSize = 16
-        title.TextXAlignment = Enum.TextXAlignment.Left
-        title.Parent = card
-
-        local subtitle = Instance.new("TextLabel")
-        subtitle.Size = UDim2.new(1, -24, 0, 16)
-        subtitle.Position = UDim2.fromOffset(12, 36)
-        subtitle.BackgroundTransparency = 1
-        subtitle.Text = Config.HeaderTag
-        subtitle.TextColor3 = Color3.fromRGB(125, 140, 170)
-        subtitle.Font = Enum.Font.GothamMedium
-        subtitle.TextSize = 11
-        subtitle.TextXAlignment = Enum.TextXAlignment.Left
-        subtitle.Parent = card
-
-        local prompt = Instance.new("TextLabel")
-        prompt.Size = UDim2.new(1, -24, 0, 36)
-        prompt.Position = UDim2.fromOffset(12, 56)
-        prompt.BackgroundTransparency = 1
-        prompt.Text = "Join Our Discord To access the key!\n" .. Config.DiscordUrl
-        prompt.TextColor3 = Color3.fromRGB(190, 204, 228)
-        prompt.Font = Enum.Font.Gotham
-        prompt.TextSize = 12
-        prompt.TextXAlignment = Enum.TextXAlignment.Left
-        prompt.TextWrapped = true
-        prompt.Parent = card
-
-        local keyInput = Instance.new("TextBox")
-        keyInput.Size = UDim2.new(1, -24, 0, 36)
-        keyInput.Position = UDim2.fromOffset(12, 100)
-        keyInput.BackgroundColor3 = Color3.fromRGB(26, 30, 40)
-        keyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
-        keyInput.PlaceholderText = "Enter Devs- key..."
-        keyInput.Text = ""
-        keyInput.ClearTextOnFocus = false
-        keyInput.Font = Enum.Font.Gotham
-        keyInput.TextSize = 13
-        keyInput.Parent = card
-        Instance.new("UICorner", keyInput).CornerRadius = UDim.new(0, 7)
-
-        local copyBtn = Instance.new("TextButton")
-        copyBtn.Size = UDim2.new(0.5, -16, 0, 38)
-        copyBtn.Position = UDim2.fromOffset(12, 148)
-        copyBtn.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
-        copyBtn.Text = "Copy Discord Invite"
-        copyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-        copyBtn.Font = Enum.Font.GothamSemibold
-        copyBtn.TextSize = 12
-        copyBtn.Parent = card
-        Instance.new("UICorner", copyBtn).CornerRadius = UDim.new(0, 7)
-
-        local verifyBtn = Instance.new("TextButton")
-        verifyBtn.Size = UDim2.new(0.5, -16, 0, 38)
-        verifyBtn.Position = UDim2.new(0.5, 4, 0, 148)
-        verifyBtn.BackgroundColor3 = Color3.fromRGB(46, 204, 113)
-        verifyBtn.Text = "Verify Key"
-        verifyBtn.TextColor3 = Color3.fromRGB(14, 20, 16)
-        verifyBtn.Font = Enum.Font.GothamBold
-        verifyBtn.TextSize = 13
-        verifyBtn.Parent = card
-        Instance.new("UICorner", verifyBtn).CornerRadius = UDim.new(0, 7)
-
-        local feedback = Instance.new("TextLabel")
-        feedback.Size = UDim2.new(1, -24, 0, 20)
-        feedback.Position = UDim2.fromOffset(12, 194)
-        feedback.BackgroundTransparency = 1
-        feedback.Text = ""
-        feedback.TextColor3 = Color3.fromRGB(255, 115, 115)
-        feedback.Font = Enum.Font.Gotham
-        feedback.TextSize = 12
-        feedback.TextXAlignment = Enum.TextXAlignment.Left
-        feedback.Parent = card
-
-        copyBtn.MouseButton1Click:Connect(function()
-            if setclipboard then
-                setclipboard(Config.DiscordUrl)
-                feedback.TextColor3 = Color3.fromRGB(120, 240, 160)
-                feedback.Text = "Discord invite copied."
-            else
-                feedback.TextColor3 = Color3.fromRGB(255, 205, 110)
-                feedback.Text = "Clipboard unavailable: " .. Config.DiscordUrl
-            end
-        end)
-
-        verifyBtn.MouseButton1Click:Connect(function()
-            local submitted = (keyInput.Text or ""):gsub("%s+", "")
-            if submitted == expectedKey then
-                approved = true
-                screenGui:Destroy()
-            else
-                feedback.TextColor3 = Color3.fromRGB(255, 115, 115)
-                feedback.Text = "Invalid key. Copy the Discord invite for access."
-            end
-        end)
-
-        repeat task.wait(0.1) until approved or not screenGui.Parent
-        return approved
-    end
-
-    local activeKey = resolveActiveKey()
-    if not authorizeUser(activeKey) then
-        return
-    end
-
     local okWind, WindUI = pcall(function()
         return loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
     end)
@@ -194,6 +59,8 @@ local function bootXnoctisHub()
         warn("[XnoctisHub] Failed to load WindUI.")
         return
     end
+
+    local ActiveKey = resolveActiveKey()
 
     local Defaults = {
         GlobalShadows = Lighting.GlobalShadows,
@@ -295,10 +162,11 @@ local function bootXnoctisHub()
         return names
     end
 
+    -- SINGLE KEY SYSTEM (WindUI built-in)
     local Window = WindUI:CreateWindow({
-        Title = "Soft FPS & Graphics Hub",
+        Title = "FPS & Graphics Hub",
         Icon = "gauge",
-        Author = "WindUI • 2-Tab Edition",
+        Author = "The Team of !X • WindUI",
         Folder = "SoftFPSGraphicsHub",
         Size = UDim2.fromOffset(640, 500),
         Theme = "Dark",
@@ -306,7 +174,11 @@ local function bootXnoctisHub()
         SideBarWidth = 195,
         Transparent = true,
         KeySystem = {
-            Enabled = false,
+            Enabled = true,
+            Key = { ActiveKey },
+            Note = "Join Our Discord To access the key! " .. Config.DiscordUrl,
+            URL = Config.DiscordUrl,
+            SaveKey = false,
         },
     })
 
@@ -622,7 +494,7 @@ local function bootXnoctisHub()
         Desc = "Copy Discord invite to clipboard",
         Icon = "key",
         Callback = function()
-            if setclipboard then setclipboard(Config.DiscordUrl) end
+            copyToClipboard(Config.DiscordUrl)
             WindUI:Notify({ Title = "Discord", Content = "Copied invite link!", Icon = "check", Duration = 2 })
         end,
     })
@@ -651,7 +523,7 @@ local function bootXnoctisHub()
     end)
 
     WindUI:Notify({
-        Title = "Soft FPS & Graphics Hub",
+        Title = "FPS & Graphics Hub",
         Content = "2 tabs ready • Key verified",
         Icon = "sparkles",
         Duration = 4,
